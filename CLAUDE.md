@@ -6,17 +6,17 @@ Owner: Zack Farbstein (zfarbstein@gmail.com), holds role A. He is not a professi
 
 ## Where it runs
 
+**This is Pea Tear Griffin, Erik Sandler's own version, not the Delta Chi app.** It started as a copy of `Delta-Chi-UF/chapter-apps`, which is live and used every day. The rest of this file still describes the original app, including Zack's working preferences, until each part is changed.
+
 | What | Value |
 | --- | --- |
-| Main app (production) | https://deltachi.delta-chi-calendar.workers.dev (Worker `deltachi`) |
-| Main app (staging, test here first) | https://deltachi-staging.delta-chi-calendar.workers.dev (Worker `deltachi-staging`) |
-| Old calendar addresses | `dc-calendar` / `dc-calendar-staging` Workers serve the **same build** with cron off, so early installs keep working. Brothers should move to the main app address. They run with vars `LEGACY=1` and `MAIN_URL` and `run_worker_first`: `/api/me` returns `legacy: {mainUrl}` (App.jsx shows the red "This app moved" bar), sessions stamp `users.legacy_seen_at` (Admin › Old calendar address lists them), and the `legacy_redirect` setting turns on a 302 to the main app for page loads (index.js). |
-| Code | github.com/Delta-Chi-UF/chapter-apps, branch `main`, pushed as `execdeltachi` |
-| Cloudflare | account execdeltachi@gmail.com, ID `027460c7db2b767ed41def2f119c8634`, Zack chose Workers Paid ($5/mo) on 2026-11-04; confirm under Billing if it matters |
-| Database (D1) | staging `91adb6e9-225a-461d-afab-2318f4a91711`, production `bb172e30-c171-4c85-8b62-b03aee6fb088` (one shared database per environment for all apps) |
-| Backups (KV `BACKUPS`) | staging `2990163f8ccd4867a4ef0a35e28cf6c5`, production `ffc4b69bcf1d4652951f511374180fdf` |
+| Code | github.com/eriksandler/pea-tear-griffin, branch `main` |
+| Hosting | Not online yet. `wrangler.jsonc` has all-zero placeholder ids until Erik sets up his own Cloudflare (steps in README.md) |
+| Worker names | `pea-tear-griffin` and `pea-tear-griffin-staging` |
 
-The main app owns the URL. Changing it means every brother reinstalls, logs in again and re-allows notifications, so don't.
+- **Never put Delta Chi's Workers, database ids, backup ids or notification key in `wrangler.jsonc`.** A deploy or migration would hit their live app. `scripts/check-deploy.mjs` blocks this before every npm deploy and migrate command; don't bypass it by running `wrangler deploy` or `--remote` directly.
+- When merging newer code from their repo, keep this repo's `wrangler.jsonc`.
+- The old calendar addresses (`legacy-*` environments) belonged to Delta Chi and are gone from the config. The `LEGACY` code in the Worker is unused here.
 
 ## Architecture in one paragraph
 
@@ -83,7 +83,7 @@ shared/housing.js     Housing access levels and labels (used by app and Worker)
 shared/deltadie.js    Delta Die standings, team Elo, bracket, player totals (ported exactly from the old site; nothing stored)
 migrations/           0001–0037 (all live on production; 0037 = School events category, Dec 20; 0034 = rides and late plates, Dec 10; 0035 = D is admin, Dec 11; 0036 = budgets and bank check, Dec 13), applied in order; never edit one that has run, add a new number
 scripts/              smoke.mjs (end-to-end API checks), load.mjs (launch-night load test on staging: 150 log in + check in, cleans up), invite.mjs, vapid.mjs, icons.mjs, load-resources.mjs (bulk-load Resources from JSON), import-deltadie.mjs (load the old Delta Die export, verify counts)
-wrangler.jsonc        envs: staging, production (main app), legacy-staging, legacy-production (old calendar addresses, cron off)
+wrangler.jsonc        envs: staging, production (placeholder ids until Erik's own Cloudflare is set up)
 ```
 
 ## How the main app shell works (web/src/App.jsx + apps.jsx)
@@ -273,15 +273,15 @@ Node: on the desktop (`C:\Users\Zack\chapter-apps`) it is installed normally. On
 | Run locally (app + API on :8787) | `npm run dev` (or `npx wrangler dev --env staging --port 8787` after `npx vite build`) |
 | API checks | `BASE=http://127.0.0.1:8787 npm run test:api` with the local server running |
 | Load test (staging) | `npm run test:load` (N=150, SPREAD=60 seconds by default) |
-| Staging | `npm run migrate:staging` then `npm run deploy:staging` (deploys main app + old address) |
-| Production | `npm run migrate:prod` then `npm run deploy:prod` (deploys main app + old address) |
+| Staging | `npm run migrate:staging` then `npm run deploy:staging` (checks the config first) |
+| Production | `npm run migrate:prod` then `npm run deploy:prod` (checks the config first) |
 | Query production | `npx wrangler d1 execute DB --remote --env production --command "SELECT …"` |
 | Live logs | `npx wrangler tail --env production` |
 | Icons | `npm run icons` (writes web/public/icons/) |
 
 **Before any work: get the latest code.** Other Claude sessions (Erik's, cloud sessions) merge pull requests straight to GitHub, so this folder can be behind. Run `git fetch` and `git log --oneline HEAD..origin/main`; if anything is new, update first (`git pull`), read what changed, and **tell Zack in plain English what others changed since the last session** (he checks nobody did anything dumb). Check again right before any deploy: on Dec 20 a deploy from a copy 20 commits behind put old code on production for 10 minutes. Treat the code as the truth and fix CLAUDE.md, the handbook and the other docs whenever they don't match it, then say what you fixed.
 
-Release order: local tests → staging → check on a phone → production → commit → push. Zack has said Claude should run production migrations and deploys itself once staging checks pass. Commit and push only when he asks.
+Release order: local tests → staging → check on a phone → production → commit → push. Commit and push only when he asks.
 
 ## Gotchas learned the hard way
 

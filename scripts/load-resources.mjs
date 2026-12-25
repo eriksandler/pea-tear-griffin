@@ -13,6 +13,7 @@ if (!file || !['local', 'staging', 'production'].includes(env)) {
   console.error('Usage: node scripts/load-resources.mjs <file.json> <local|staging|production> [--replace]');
   process.exit(1);
 }
+if (env !== 'local') execFileSync('node', ['scripts/check-deploy.mjs', env], { stdio: 'inherit' }); // never Delta Chi's live app
 const where = env === 'local' ? ['--local', '--env', 'staging'] : ['--remote', '--env', env];
 
 function d1(args) {

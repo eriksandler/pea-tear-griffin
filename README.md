@@ -1,14 +1,10 @@
-# chapter-apps
+# Pea Tear Griffin
 
-The **Delta Chi main app** for the Florida Chapter of Delta Chi: one phone-first, installable web app (PWA) on Cloudflare that holds every chapter app. Calendar is the first app inside it.
+One phone-first, installable web app (PWA) on Cloudflare that holds every app an organization uses. It started as a copy of the Delta Chi (Florida Chapter) app and is being turned into a version any organization can use.
 
-**Working on this repo (people or Claude Code): start with [CLAUDE.md](CLAUDE.md). To add an app, follow [docs/adding-an-app.md](docs/adding-an-app.md). The full handbook is [docs/handbook.md](docs/handbook.md).**
+**Working on this repo (people or Claude Code): start with [CLAUDE.md](CLAUDE.md). To add an app, follow [docs/adding-an-app.md](docs/adding-an-app.md).** [docs/handbook.md](docs/handbook.md) and docs/update/ still describe the original Delta Chi app.
 
-| Environment | URL |
-| --- | --- |
-| Staging (test here first) | https://deltachi-staging.delta-chi-calendar.workers.dev |
-| Production | https://deltachi.delta-chi-calendar.workers.dev |
-| Old calendar address (same app, kept for early installs) | https://dc-calendar.delta-chi-calendar.workers.dev |
+It isn't online yet. `wrangler.jsonc` holds placeholder ids, so it runs on your own computer but can't be deployed until you follow "Setting up your own Cloudflare" below. **Never put Delta Chi's ids back in that file:** their app is live, and a deploy would overwrite it.
 
 ## How it's built
 
@@ -44,6 +40,21 @@ npm run dev                   # builds the app and serves everything on http://l
 npm run test:api              # end-to-end API checks against the local server
 ```
 
+## Setting up your own Cloudflare
+
+Do this once, logged in to **your own** Cloudflare account (`npx wrangler whoami` shows which one you're in):
+
+```bash
+npx wrangler login
+npx wrangler d1 create pea-tear-griffin-staging
+npx wrangler d1 create pea-tear-griffin
+npx wrangler kv namespace create pea-tear-griffin-staging-backups
+npx wrangler kv namespace create pea-tear-griffin-backups
+npm run vapid                 # makes your own notification keys
+```
+
+Each `create` command prints an id. Put the ids in `wrangler.jsonc` in place of the zeros, and the public key from `npm run vapid` in both `VAPID_PUBLIC_KEY` lines. The private key is a secret: after the first deploy, store it with `npx wrangler secret put VAPID_PRIVATE_JWK --env staging` (and again with `--env production`). Keep `vapid-keys.json` safe, because changing the keys later breaks every phone's notifications.
+
 ## Deploying
 
 Always deploy to staging first and test on a phone.
@@ -53,7 +64,7 @@ npm run migrate:staging && npm run deploy:staging
 npm run migrate:prod && npm run deploy:prod
 ```
 
-Secrets (never in the repo): `wrangler secret put VAPID_PRIVATE_JWK --env staging|production`.
+Each of these runs `scripts/check-deploy.mjs` first. It stops with a plain message if the placeholders are still there or if any Delta Chi id is in `wrangler.jsonc`.
 
 ## First admin / bootstrap
 
@@ -81,4 +92,4 @@ npx wrangler d1 time-travel restore DB --env production --timestamp=2026-11-03T1
 
 ## Adding a custom domain later
 
-Add the domain in Cloudflare and attach it to the `deltachi` Worker (Settings › Domains & Routes). No code changes are needed. Moving brothers to a new address means they reinstall, log in again and re-allow notifications, so do it before the whole chapter installs.
+Add the domain in Cloudflare and attach it to the `pea-tear-griffin` Worker (Settings › Domains & Routes). No code changes are needed. Moving brothers to a new address means they reinstall, log in again and re-allow notifications, so do it before the whole chapter installs.

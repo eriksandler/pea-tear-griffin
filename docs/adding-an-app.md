@@ -1,5 +1,7 @@
 # Adding an app to the main app
 
+> **From the original Delta Chi app.** Addresses, ids and accounts on this page belong to their live app, not to Pea Tear Griffin. Don't deploy to or run commands against them.
+
 Read [CLAUDE.md](../CLAUDE.md) first. Every chapter app lives inside the **main app**: same repo, same Worker, same database, same login and notifications. An app is a tile on Home, a page address (`/<id>`), one or two tabs, some API routes and some tables. Calendar (`web/src/apps/calendar/`, `worker/apps/calendar/`) is the working example. Copy its patterns.
 
 The steps below use a made-up **Dues** app (`id: 'dues'`) as the running example. Replace names as needed.

@@ -1,5 +1,7 @@
 # Delta Chi Main App — Technical Handbook
 
+> **From the original Delta Chi app.** Addresses, ids and accounts on this page belong to their live app, not to Pea Tear Griffin. Don't deploy to or run commands against them.
+
 Nov 10, 2026 · updated Dec 8, 2026 · @Zack · Paste this whole file into any Claude chat so it understands the chapter app. Lives in the repo at `docs/handbook.md`; keep it current when the app changes.
 
 ## Summary

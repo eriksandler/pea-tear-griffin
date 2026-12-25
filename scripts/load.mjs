@@ -1,8 +1,8 @@
 // Launch-night load test (plan section on the load test): acts like N brothers on the house Wi-Fi logging in
 // and checking in to one event with the same code within about a minute. Staging only.
 //
-//   node scripts/load.mjs                (150 brothers against staging)
-//   N=50 SPREAD=30 node scripts/load.mjs
+//   BASE=https://<your staging address> node scripts/load.mjs                (150 brothers against staging)
+//   BASE=https://<your staging address> N=50 SPREAD=30 node scripts/load.mjs
 //
 // It makes N throwaway accounts and one hidden check-in event straight in the staging database (no pushes),
 // runs the test, prints the timings, then deletes everything it made.
@@ -12,7 +12,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { webcrypto as crypto, randomBytes } from 'node:crypto';
 
-const BASE = 'https://deltachi-staging.delta-chi-calendar.workers.dev';
+// No default address: this test must only ever run against your own staging site.
+const BASE = (process.env.BASE || '').replace(/\/$/, '');
+if (!BASE || BASE.includes('delta-chi-calendar')) {
+  console.error('Set BASE to your own staging address, for example BASE=https://pea-tear-griffin-staging.<you>.workers.dev');
+  process.exit(1);
+}
 const N = Number(process.env.N || 150);
 const SPREAD = Number(process.env.SPREAD || 60) * 1000;
 const run = Date.now().toString(36);
@@ -67,6 +72,7 @@ const stats = (xs) => {
 };
 
 async function main() {
+  execFileSync('node', ['scripts/check-deploy.mjs', 'staging'], { stdio: 'inherit' });
   console.log(`Setting up ${N} test accounts and one check-in event on staging (${tag})…`);
   const h = await hash(PW);
   const secret = randomBytes(16).toString('hex');
