@@ -1,6 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "deltachi",
+  // Pea Tear Griffin's own settings. This project started as a copy of the Delta Chi chapter app. That app is live,
+  // so nothing in this file may ever name its Workers, databases or backup stores.
+  //
+  // The all-zero ids below are placeholders. Running on your own computer (`npm run dev`) works with them.
+  // Deploying doesn't, on purpose, until they are replaced with ids from your own Cloudflare account:
+  // see "Setting up your own Cloudflare" in README.md. scripts/check-deploy.mjs checks this before every deploy.
+  "name": "pea-tear-griffin",
   "main": "worker/index.js",
   "compatibility_date": "2025-06-01",
   "workers_dev": true,
@@ -14,63 +20,28 @@
   "observability": { "enabled": true },
   "env": {
     "staging": {
-      "name": "deltachi-staging",
+      "name": "pea-tear-griffin-staging",
       "vars": {
         "APP_ENV": "staging",
-        "VAPID_PUBLIC_KEY": "BO1hf6nrBvq4UFp0lJnAHnV4cA7PLlAHFjfs2Kreh38G7zK8TXj1VQEGCYGzPJUsya9Vq6akFaJO1MfEaIBCFD4",
-        "VAPID_SUBJECT": "https://github.com/Delta-Chi-UF/chapter-apps"
+        "VAPID_PUBLIC_KEY": "",
+        "VAPID_SUBJECT": "https://github.com/eriksandler/pea-tear-griffin"
       },
       "d1_databases": [
-        { "binding": "DB", "database_name": "dc-calendar-staging", "database_id": "91adb6e9-225a-461d-afab-2318f4a91711", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "pea-tear-griffin-staging", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
       ],
-      "kv_namespaces": [{ "binding": "BACKUPS", "id": "2990163f8ccd4867a4ef0a35e28cf6c5" }]
+      "kv_namespaces": [{ "binding": "BACKUPS", "id": "00000000000000000000000000000000" }]
     },
     "production": {
-      "name": "deltachi",
+      "name": "pea-tear-griffin",
       "vars": {
         "APP_ENV": "production",
-        "VAPID_PUBLIC_KEY": "BO1hf6nrBvq4UFp0lJnAHnV4cA7PLlAHFjfs2Kreh38G7zK8TXj1VQEGCYGzPJUsya9Vq6akFaJO1MfEaIBCFD4",
-        "VAPID_SUBJECT": "https://github.com/Delta-Chi-UF/chapter-apps"
+        "VAPID_PUBLIC_KEY": "",
+        "VAPID_SUBJECT": "https://github.com/eriksandler/pea-tear-griffin"
       },
       "d1_databases": [
-        { "binding": "DB", "database_name": "dc-calendar", "database_id": "bb172e30-c171-4c85-8b62-b03aee6fb088", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "pea-tear-griffin", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
       ],
-      "kv_namespaces": [{ "binding": "BACKUPS", "id": "ffc4b69bcf1d4652951f511374180fdf" }]
-    },
-    // The old calendar addresses run the same app with cron off, so existing installs keep working
-    // while the hub (above) sends scheduled notifications and backups.
-    "legacy-staging": {
-      "name": "dc-calendar-staging",
-      "triggers": { "crons": [] },
-      // Every request reaches the Worker first, so it can send page loads to the main app (Admin › Old address).
-      "assets": { "directory": "web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
-      "vars": {
-        "APP_ENV": "staging",
-        "LEGACY": "1",
-        "MAIN_URL": "https://deltachi-staging.delta-chi-calendar.workers.dev",
-        "VAPID_PUBLIC_KEY": "BO1hf6nrBvq4UFp0lJnAHnV4cA7PLlAHFjfs2Kreh38G7zK8TXj1VQEGCYGzPJUsya9Vq6akFaJO1MfEaIBCFD4",
-        "VAPID_SUBJECT": "https://github.com/Delta-Chi-UF/chapter-apps"
-      },
-      "d1_databases": [
-        { "binding": "DB", "database_name": "dc-calendar-staging", "database_id": "91adb6e9-225a-461d-afab-2318f4a91711", "migrations_dir": "migrations" }
-      ],
-      "kv_namespaces": [{ "binding": "BACKUPS", "id": "2990163f8ccd4867a4ef0a35e28cf6c5" }]
-    },
-    "legacy-production": {
-      "name": "dc-calendar",
-      "triggers": { "crons": [] },
-      "assets": { "directory": "web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
-      "vars": {
-        "APP_ENV": "production",
-        "LEGACY": "1",
-        "MAIN_URL": "https://deltachi.delta-chi-calendar.workers.dev",
-        "VAPID_PUBLIC_KEY": "BO1hf6nrBvq4UFp0lJnAHnV4cA7PLlAHFjfs2Kreh38G7zK8TXj1VQEGCYGzPJUsya9Vq6akFaJO1MfEaIBCFD4",
-        "VAPID_SUBJECT": "https://github.com/Delta-Chi-UF/chapter-apps"
-      },
-      "d1_databases": [
-        { "binding": "DB", "database_name": "dc-calendar", "database_id": "bb172e30-c171-4c85-8b62-b03aee6fb088", "migrations_dir": "migrations" }
-      ],
-      "kv_namespaces": [{ "binding": "BACKUPS", "id": "ffc4b69bcf1d4652951f511374180fdf" }]
+      "kv_namespaces": [{ "binding": "BACKUPS", "id": "00000000000000000000000000000000" }]
     }
   }
 }

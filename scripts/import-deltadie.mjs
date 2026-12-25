@@ -144,6 +144,7 @@ const rows = {
 };
 
 // ---------- talking to D1 ----------
+if (env !== 'local') execFileSync('node', ['scripts/check-deploy.mjs', env], { stdio: 'inherit' }); // never Delta Chi's live app
 const where = env === 'local' ? ['--env', 'staging', '--local'] : ['--env', env, '--remote'];
 // Runs wrangler's own script with this Node, so no shell gets to split the SQL apart (Windows).
 const wrangler = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));

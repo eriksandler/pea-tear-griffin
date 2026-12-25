@@ -16,6 +16,7 @@ const roleSql = keys.length
   ? `(SELECT json_group_array(id) FROM roles WHERE key IN (${keys.map((k) => `'${k}'`).join(',')}))`
   : "'[]'";
 const sql = `INSERT OR REPLACE INTO invites (email, invited_by, role_ids, created_at, used_at) VALUES ('${email.toLowerCase()}', NULL, ${roleSql}, strftime('%Y-%m-%dT%H:%M:%fZ','now'), NULL);`;
+if (env !== 'local') execFileSync('node', ['scripts/check-deploy.mjs', env], { stdio: 'inherit' }); // never Delta Chi's live app
 const file = join(tmpdir(), `dc-invite-${Date.now()}.sql`);
 writeFileSync(file, sql);
 const args = ['wrangler', 'd1', 'execute', 'DB', '--file', `"${file}"`, '--env', env === 'local' ? 'staging' : env, env === 'local' ? '--local' : '--remote', '-y'];

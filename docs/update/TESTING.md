@@ -1,5 +1,7 @@
 # Spring 2027 update — phone checks
 
+> **From the original Delta Chi app.** Addresses, ids and accounts on this page belong to their live app, not to Pea Tear Griffin. Don't deploy to or run commands against them.
+
 One section per phase. Test at the staging address unless a step says otherwise:
 https://deltachi-staging.delta-chi-calendar.workers.dev
 

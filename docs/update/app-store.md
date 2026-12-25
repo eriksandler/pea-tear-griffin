@@ -1,5 +1,7 @@
 # App Store app: step-by-step (spring update phase 13)
 
+> **From the original Delta Chi app.** Addresses, ids and accounts on this page belong to their live app, not to Pea Tear Griffin. Don't deploy to or run commands against them.
+
 **Status Dec 8, 2026:** written up only, nothing built. Plan section 6 says this is later and optional, after the spring launch. It needs a Mac with Xcode and the other brother's Apple developer account, and neither is on this computer. The web app stays the app for everyone either way; if Apple says no, nothing changes for the chapter.
 
 ## What it adds over the web app
